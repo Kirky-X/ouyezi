@@ -4,12 +4,12 @@
 
 English | [中文](README.md)
 
-[![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)] [![Dependencies](https://img.shields.io/badge/dependencies-none-blue?style=flat-square)] [![Evals](https://img.shields.io/badge/evals-5%20pos%20%2B%202%20neg-orange?style=flat-square)](#-tests--verification)
+[![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)] [![Dependencies](https://img.shields.io/badge/dependencies-none-blue?style=flat-square)] [![Evals](https://img.shields.io/badge/evals-6%20pos%20%2B%202%20neg-orange?style=flat-square)](#-tests--verification)
 
 ## ✨ Features
 
 - **6-step Process** ([SKILL.md](SKILL.md)): confirm the scenario and bottleneck type → profile and locate hotspots → select and apply optimization techniques → re-test to verify and quantify gains → numerical precision and determinism checks → runtime tuning and archiving
-- **21-step detailed guide** ([references/guide.md](references/guide.md)): each Process step is annotated with "Guide Steps N–M"; single-capability tasks can enter at the corresponding Step and wrap up in place, without walking all 21 steps. Step 3 carries a **symptom → framework → technique diagnostic routing** (TMA four-bucket skeleton); Steps 16–17 carry **quantified re-test criteria** (dual-threshold significance / minimum repetitions / noise floor)
+- **21-step detailed guide** ([references/guide.md](references/guide.md)): each Process step is annotated with "Guide Steps N–M"; single-capability tasks can enter at the corresponding Step and wrap up in place, without walking all 21 steps. Step 3 carries a **symptom → framework → technique diagnostic routing** (TMA four-bucket skeleton); Steps 16–17 carry **quantified re-test criteria** (dual thresholds for positive baselines, an absolute improvement threshold for zero baselines / minimum repetitions / noise floor)
 - **17-chapter principles catalog** ([references/methodology.md](references/methodology.md)): workflow & profiling / data layout / false sharing & prefetching / vectorization / loops & ILP / parallel decomposition & concurrency / pipeline orchestration / compiler optimization / IO & data movement / algorithms & data structures / floating-point precision / precision-performance trade-offs / verification methodology / meta-principles / distributed & services (index-level) / frontend rendering (index-level) / continuous performance gating (CI)
 - **Asset layer**: [references/commands/](references/commands/) — copy-ready profiling/benchmark/compiler/IO commands with threshold tables; [references/templates/](references/templates/) — experiment plan / retest report / archive checklist templates (tool-specific names exist only in the asset layer; the principle layer stays architecture-agnostic)
 - **Topics covered**: cache-friendly design, SIMD vectorization ideas, loop transformations, branch-misprediction cost model, machine-code layout & PGO toolchain, NUMA awareness, optimization levels/inlining/LTO/PGO, microbenchmark methodology, precision optimization and determinism, CI performance gating
@@ -43,7 +43,7 @@ npx skills add Kirky-X/ouyezi --agent claude-code -y
 # Verify deployment (expect SKILL.md / references/guide.md / references/methodology.md / evals/)
 ls ~/.zcode/skills/ouyezi/
 
-# Number of eval cases (→ 7 / expect 7)
+# Number of eval cases (expect 8)
 python3 -c "import json; print(len(json.load(open('evals/evals.json'))['evals']))"
 
 # View the full principles catalog
@@ -58,14 +58,14 @@ Trigger examples (natural language spoken to the agent):
 
 ## ✅ Tests & Verification
 
-The skill runtime has no scripts and no unit tests; repo-level engineering lint is handled by `scripts/skill_lint.py` (self-check rules declared in `lint-checks.json`, 8 in total, also run by CI). Verification is **SKILL.md reference integrity + evals** (measured 2026-10-02):
+The skill runtime has no scripts and no unit tests; repo-level engineering lint is handled by `scripts/skill_lint.py` (self-check rules declared in `lint-checks.json`, 8 in total, also run by CI). Verification is **SKILL.md reference integrity + evals**:
 
 | Check | Measured result |
 | ----- | --------------- |
 | [references/guide.md](references/guide.md) step count | `grep -c '^## Step'` = **21** (Step 1 – Step 21, contiguous) |
 | [references/methodology.md](references/methodology.md) chapter count | **17** chapters (§1 – §17, matching the §11/§12 referenced in SKILL.md) |
 | Files referenced by SKILL.md | references/guide.md, references/methodology.md, references/commands/, references/templates/ all exist, 0 missing |
-| [evals/evals.json](evals/evals.json) | **7 cases: 5 positive, 2 negative** (id 4 negative — CRUD development without performance requirements should not trigger; id 7 negative — AVX-512 instruction-set-specific optimization should not trigger; id 5/6/7 are capability checks with file inputs) |
+| [evals/evals.json](evals/evals.json) | **8 cases: 6 positive, 2 negative** (id 4 negative — CRUD development without performance requirements should not trigger; id 7 negative — AVX-512 instruction-set-specific optimization should not trigger; ids 5/6/7 use file inputs; id 8 covers zero baselines and post-hoc thresholds) |
 | Engineering lint | `python3 scripts/skill_lint.py .` passes (0 FAIL) |
 
 ## 📁 Directory Structure
@@ -88,7 +88,7 @@ ouyezi/
 │       ├── retest-report.md
 │       └── archive-checklist.md
 ├── evals/
-│   └── evals.json             # 7 cases (5 positive, 2 negative, with file inputs)
+│   └── evals.json             # 8 cases (6 positive, 2 negative, with file inputs)
 ├── scripts/
 │   └── skill_lint.py          # engineering lint script (used by CI & the verification table, not a runtime dependency)
 └── corpus/                    # source corpus (~15 MB, not distributed, excluded on deploy)

@@ -65,8 +65,8 @@ BENCHMARK_MAIN();
 # 输出 JSON 供对比工具消费
 ./bench --benchmark_format=json --benchmark_out=after.json
 
-# 对比：差值 (new-old)/|old| + Mann-Whitney U 检验显著性
-# 注意：U 检验需要不少于 9 次重复才有意义
+# 工具的原始变化率不是改善率；按指南 Step 16 区分指标方向。
+# 本流程要求每组至少 9 次有效重复；零基线仅比较原单位的改善量，不用工具输出的百分比。
 ./bench --benchmark_repetitions=12
 compare.py baseline.json after.json
 
@@ -81,14 +81,14 @@ compare.py baseline.json after.json
 
 ## 4. 多轮 A/B 对比流程
 
-单轮对比不可信；逐轮"构建-运行-对比"并打印每轮加速比，观察轮间散布：
+逐轮记录基线与候选的原始值和单位，检查轮间散布。按预声明的有效重复次数执行（示例每组 10 次）：
 
 ```bash
-for i in $(seq 1 5); do
+for i in $(seq 1 10); do
   git checkout -q main    && make -s && ./bench > base_$i.txt
   git checkout -q feature && make -s && ./bench > cand_$i.txt
 done
-# 对每轮 base_i vs cand_i 计算变化率，再对轮间散布复核（脚本按项目测试框架自行实现）
+# 按指标方向计算改善量；仅当基线大于零时再算相对改善率。
 ```
 
 ## 5. 交替配对（BABA）与排除纪律
